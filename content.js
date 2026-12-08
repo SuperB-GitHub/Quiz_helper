@@ -3,6 +3,7 @@
 
   const STORAGE_KEY = "ref_lookup_qa_v1";
   const extApi = typeof browser !== "undefined" ? browser : chrome;
+  const parser = window.RefLookupParser || {};
 
   let qaList = [];
   let hoverReadEnabled = false;
@@ -31,18 +32,18 @@
   panel.className = "ref-panel";
   panel.innerHTML = `
     <div class="ref-header">
-      <span>Ref (<span id="count-badge">0</span>)</span>
-      <div class="ref-row">
-        <button type="button" class="ref-btn" id="pin-btn">Pin</button>
-        <button type="button" class="ref-btn" id="delete-history-btn" title="Удалить историю">Удалить историю</button>
-        <button type="button" class="ref-btn" id="hover-btn">Hover read</button>
+      <span class="ref-counter">Вопросов: <strong id="count-badge">0</strong></span>
+      <div class="ref-toolbar">
+        <button type="button" class="ref-btn" id="pin-btn" title="Закрепить окно">Закреп</button>
+        <button type="button" class="ref-btn" id="hover-btn" title="Чтение текста при наведении">Навед.</button>
+        <button type="button" class="ref-btn ref-btn--danger" id="delete-history-btn" title="Удалить сохранённую базу">Сброс</button>
       </div>
     </div>
     <div class="ref-body">
       <input type="file" id="file-input" accept=".txt,.docx" />
       <div class="ref-search-wrap">
         <input type="text" class="ref-input" id="search-input" placeholder="Текст вопроса или слова..." />
-        <button type="button" class="ref-btn" id="clear-btn" title="Очистить">✕</button>
+        <button type="button" class="ref-btn ref-btn--icon" id="clear-btn" title="Очистить строку">✕</button>
       </div>
       <div class="ref-results" id="results"></div>
     </div>
@@ -312,30 +313,8 @@
     { passive: true }
   );
 
-  function parseQA(rawText) {
-    const normalized = rawText.replace(/\r\n/g, "\n");
-    const blocks = normalized.split(/(?=Вопрос\s*№?\s*\d*\s*:)/i);
-    const parsed = [];
-
-    for (const block of blocks) {
-      const qMatch = block.match(/Вопрос[^:]*:\s*([\s\S]*?)(?=\n\s*Ответ\s*:|$)/i);
-      const aMatch = block.match(/Ответ\s*:\s*([\s\S]*?)$/i);
-      if (qMatch && aMatch) {
-        parsed.push({
-          q: qMatch[1].trim(),
-          a: aMatch[1].trim()
-        });
-      }
-    }
-    return parsed;
-  }
-
-  function tokenize(str) {
-    return str.toLowerCase().match(/[а-яёa-z0-9]{2,}/gi) || [];
-  }
-
   function runSearch(queryText) {
-    const qTokens = tokenize(queryText);
+    const qTokens = parser.tokenize ? parser.tokenize(queryText) : [];
     if (!qTokens.length || !qaList.length) {
       resultsEl.innerHTML = "";
       return;
@@ -377,69 +356,11 @@
     }[c]));
   }
 
-  async function extractDocxText(arrayBuffer) {
-    const bytes = new Uint8Array(arrayBuffer);
-    const view = new DataView(arrayBuffer);
-    let offset = 0;
-
-    while (offset + 30 <= bytes.length) {
-      if (view.getUint32(offset, true) !== 0x04034b50) break;
-
-      const method = view.getUint16(offset + 8, true);
-      const compSize = view.getUint32(offset + 18, true);
-      const nameLen = view.getUint16(offset + 26, true);
-      const extraLen = view.getUint16(offset + 28, true);
-
-      const nameStart = offset + 30;
-      const name = new TextDecoder().decode(bytes.slice(nameStart, nameStart + nameLen));
-      const dataStart = nameStart + nameLen + extraLen;
-      const dataEnd = dataStart + compSize;
-
-      if (name === "word/document.xml") {
-        const rawData = bytes.slice(dataStart, dataEnd);
-        let xmlText = "";
-
-        if (method === 0) {
-          xmlText = new TextDecoder().decode(rawData);
-        } else if (method === 8) {
-          const ds = new DecompressionStream("deflate-raw");
-          const writer = ds.writable.getWriter();
-          writer.write(rawData);
-          writer.close();
-          xmlText = await new Response(ds.readable).text();
-        }
-
-        const doc = new DOMParser().parseFromString(xmlText, "application/xml");
-        const paragraphs = Array.from(doc.getElementsByTagNameNS("*", "p"));
-        return paragraphs
-          .map((p) =>
-            Array.from(p.getElementsByTagNameNS("*", "t"))
-              .map((t) => t.textContent || "")
-              .join("")
-          )
-          .filter(Boolean)
-          .join("\n");
-      }
-
-      offset = dataEnd;
-    }
-
-    throw new Error("word/document.xml не найден в .docx");
-  }
-
   fileInput.addEventListener("change", async (e) => {
     const file = e.target.files?.[0];
-    if (!file) return;
+    if (!file || !parser.parseQaFile) return;
 
-    let text = "";
-    if (file.name.toLowerCase().endsWith(".docx")) {
-      const buf = await file.arrayBuffer();
-      text = await extractDocxText(buf);
-    } else {
-      text = await file.text();
-    }
-
-    const parsed = parseQA(text);
+    const parsed = await parser.parseQaFile(file);
     setQaList(parsed);
     saveQaList(parsed);
   });

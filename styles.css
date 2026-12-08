@@ -85,6 +85,8 @@
   min-width: 0;
   box-sizing: border-box;
   padding: 6px 8px;
+  background: #ffffff;
+  color: #222222;
   border: 1px solid #c5ccd3;
   border-radius: 6px;
   font-size: 13px;
@@ -127,4 +129,57 @@
 .ref-a {
   color: #0969da;
   white-space: pre-line;
+}
+
+.ref-counter {
+  white-space: nowrap;
+  color: #57606a;
+}
+
+.ref-counter strong {
+  color: #222222;
+  font-weight: 600;
+}
+
+.ref-toolbar {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.ref-btn {
+  padding: 3px 7px;
+  border: 1px solid #c5ccd3;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #222222;
+  font-size: 11px;
+  line-height: 1.2;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.ref-btn:hover {
+  background: #f3f4f6;
+}
+
+.ref-btn.active {
+  background: #ddf4ff;
+  border-color: #54aeff;
+  color: #0969da;
+}
+
+.ref-btn--danger {
+  color: #cf222e;
+}
+
+.ref-btn--danger:hover {
+  background: #fff8f7;
+  border-color: #f6b8b8;
+}
+
+.ref-btn--icon {
+  padding: 5px 8px;
+  font-size: 12px;
 }
