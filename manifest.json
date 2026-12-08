@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Notes Lookup",
+  "version": "1.0",
+  "description": "Local reference search",
+  "permissions": ["storage"],
+  "web_accessible_resources": [
+    {
+      "resources": ["styles.css"],
+      "matches": ["<all_urls>"]
+    }
+  ],
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

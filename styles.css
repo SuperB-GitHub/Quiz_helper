@@ -1,0 +1,130 @@
+:host(.stealth-hidden) {
+  display: none !important;
+}
+
+.ref-trigger {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: rgba(246, 248, 250, 0.85);
+  border: 1px solid rgba(208, 215, 222, 0.9);
+  color: #57606a;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  user-select: none;
+}
+
+.ref-trigger:active {
+  cursor: grabbing;
+}
+
+.ref-panel {
+  display: none;
+  width: 350px;
+  max-height: 430px;
+  background: #ffffff;
+  color: #222222;
+  border: 1px solid #d0d7de;
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
+  flex-direction: column;
+  overflow: hidden;
+  font-size: 13px;
+}
+
+:host(.open) .ref-panel {
+  display: flex;
+}
+
+:host(.open) .ref-trigger {
+  display: none;
+}
+
+.ref-header {
+  padding: 6px 10px;
+  background: #f6f8fa;
+  border-bottom: 1px solid #d0d7de;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: #57606a;
+  user-select: none;
+  cursor: grab;
+}
+
+.ref-header:active {
+  cursor: grabbing;
+}
+
+.ref-body {
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+}
+
+.ref-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.ref-search-wrap {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.ref-input {
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 6px 8px;
+  border: 1px solid #c5ccd3;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.ref-btn {
+  padding: 4px 8px;
+  border: 1px solid #c5ccd3;
+  border-radius: 6px;
+  background: #f6f8fa;
+  color: #222222;
+  font-size: 12px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.ref-btn.active {
+  background: #ddf4ff;
+  border-color: #54aeff;
+}
+
+.ref-results {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ref-item {
+  padding: 6px 8px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  background: #fafafa;
+}
+
+.ref-q {
+  font-weight: 600;
+  margin-bottom: 3px;
+}
+
+.ref-a {
+  color: #0969da;
+  white-space: pre-line;
+}
