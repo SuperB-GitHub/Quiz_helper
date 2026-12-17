@@ -1,12 +1,25 @@
 {
   "manifest_version": 3,
-  "name": "Notes Lookup",
+  "name": "Quiz Helper — Умный поиск ответов",
   "version": "1.0",
-  "description": "Local reference search",
+  "description": "Локальный помощник для тестов: загружает базу вопросов из TXT/DOCX, ищет ответы по тексту или при наведении курсора и работает в скрытном режиме.",
   "permissions": ["storage"],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    },
+    "default_title": "Quiz Helper"
+  },
   "web_accessible_resources": [
     {
-      "resources": ["styles.css"],
+      "resources": ["styles.css", "icons/*"],
       "matches": ["<all_urls>"]
     }
   ],

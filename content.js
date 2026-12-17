@@ -40,7 +40,7 @@
       </div>
     </div>
     <div class="ref-body">
-      <input type="file" id="file-input" accept=".txt,.docx" />
+      <input type="file" id="file-input" accept=".txt,.docx" multiple />
       <div class="ref-search-wrap">
         <input type="text" class="ref-input" id="search-input" placeholder="Текст вопроса или слова..." />
         <button type="button" class="ref-btn ref-btn--icon" id="clear-btn" title="Очистить строку">✕</button>
@@ -74,6 +74,29 @@
   const deleteHistoryBtn = panel.querySelector("#delete-history-btn");
   const hoverBtn = panel.querySelector("#hover-btn");
   const dragHeader = panel.querySelector(".ref-header");
+
+  function normalizeQuestion(q) {
+    return String(q || "")
+      .toLowerCase()
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function mergeQaLists(existingList, newItems) {
+    const seen = new Set(existingList.map((item) => normalizeQuestion(item.q)));
+    const merged = [...existingList];
+    let addedCount = 0;
+
+    for (const item of newItems) {
+      const key = normalizeQuestion(item.q);
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      merged.push(item);
+      addedCount += 1;
+    }
+
+    return { merged, addedCount };
+  }
 
   function setQaList(list) {
     qaList = Array.isArray(list) ? list : [];
@@ -357,12 +380,27 @@
   }
 
   fileInput.addEventListener("change", async (e) => {
-    const file = e.target.files?.[0];
-    if (!file || !parser.parseQaFile) return;
+    const files = Array.from(e.target.files || []);
+    if (!files.length || !parser.parseQaFile) return;
 
-    const parsed = await parser.parseQaFile(file);
-    setQaList(parsed);
-    saveQaList(parsed);
+    let current = [...qaList];
+    let totalAdded = 0;
+
+    for (const file of files) {
+      try {
+        const parsed = await parser.parseQaFile(file);
+        const { merged, addedCount } = mergeQaLists(current, parsed);
+        current = merged;
+        totalAdded += addedCount;
+      } catch (err) {
+        console.error("[RefLookup] Ошибка чтения файла:", file.name, err);
+      }
+    }
+
+    setQaList(current);
+    saveQaList(current);
+    fileInput.value = "";
+    console.log(`[RefLookup] Добавлено новых вопросов: ${totalAdded}, всего в базе: ${current.length}`);
   });
 
   searchInput.addEventListener("input", (e) => runSearch(e.target.value));
